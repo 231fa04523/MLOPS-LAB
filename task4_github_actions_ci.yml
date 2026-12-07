@@ -1,0 +1,37 @@
+name: SET 08 MLOps CI Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas scikit-learn mlflow prefect fastapi uvicorn pydantic pytest httpx joblib
+
+      - name: Run Prefect MLOps Workflow (Tasks 1-3)
+        run: |
+          python task4_prefect_flow.py
+
+      - name: Run Pytest API & Boundary Validation Tests (Task 4)
+        run: |
+          pytest task4_test_api.py -v
+
+      - name: Verify Batch Inference CLI (Task 5)
+        run: |
+          python predict.py --input data/processed/test_pooled.csv --output predictions.csv
